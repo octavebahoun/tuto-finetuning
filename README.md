@@ -1,31 +1,40 @@
-# Fine-tuning Mistral-7B — Style créateur de contenu éducatif
+# Fine-tuning Mistral-7B — Style *Learn With Me*
 
-Fine-tuning supervisé (SFT) de `Mistral-7B-Instruct` avec **LoRA** et **Unsloth** pour reproduire le style d'un créateur de vulgarisation YouTube (scripts de shorts et de vidéos complètes).
+Fine-tuning supervisé (SFT) de `Mistral-7B-Instruct` avec **LoRA** et **Unsloth** pour reproduire le style de la chaîne YouTube **Learn With Me** : vulgarisation scientifique et culturelle dynamique, format *edutainment*, avec la signature *« plus instruit, une minute à la fois »*.
+
+## L'univers Learn With Me
+
+Chaîne d'**edutainment** (éducation + divertissement) qui répond aux *pourquoi* et aux *comment* du quotidien. Ton rapide, visuel et direct, avec l'accroche signature **« Le saviez-vous ? »**. Quatre grands piliers :
+
+- 🧬 **Nature & Biologie** — guépard, abeilles, pieuvre, tardigrade…
+- 🏛️ **Histoire & Art** — le vol de la Joconde, la pierre de Rosette, l'imprimerie…
+- 💻 **Technologie & Mystère** — l'origine du Bitcoin, le cloud, l'IA, le chiffrement…
+- 🧠 **Cerveau, Psychologie & bien-être** — surcharge mentale, café qui fatigue, dopamine, sommeil…
 
 ## Aperçu
 
 | | Avant fine-tuning | Après fine-tuning |
 |---|---|---|
-| Réponse | Générique, souvent en anglais, structure d'article | Script parlé, en français, avec hook + explication pédagogique + appel à l'action |
-| Exemple | *"The sky appears blue due to Rayleigh scattering of sunlight..."* | *"Stop, regarde le ciel deux secondes. Il est bleu, mais la lumière du Soleil, elle, est blanche. Alors d'où vient cette couleur ?… Abonne-toi."* |
+| Réponse | Générique, souvent en anglais, ton d'article | Script parlé, accroche *« Le saviez-vous ? »*, fait fascinant, sign-off signé Learn With Me |
+| Exemple | *"Caffeine blocks adenosine receptors, which reduces the feeling of drowsiness..."* | *"Le saviez-vous ? Ton café peut te fatiguer… Abonne-toi à Learn With Me, plus instruit une minute à la fois."* |
 
 ## Structure du projet
 
 ```
 .
 ├── fintetuning-tutorielle.ipynb    # Notebook principal (pipeline complet)
-└── vulgarisation_dataset.jsonl     # Dataset : 87 paires instruction/output
+└── learn_with_me_dataset.jsonl     # Dataset : 64 paires instruction/output
 ```
 
 ## Dataset
 
-`vulgarisation_dataset.jsonl` — 87 exemples au format JSONL :
-- 57 **scripts de shorts** : hook rapide, un fait expliqué simplement, mini-chute et appel à l'action
-- 30 **scripts de vidéos complètes** : introduction, développement pédagogique avec analogies, conclusion et call-to-action
+`learn_with_me_dataset.jsonl` — 64 exemples au format JSONL :
+- 49 **scripts de shorts** : accroche *« Le saviez-vous ? »* → un fait fascinant expliqué simplement → sign-off signature (< 1 min)
+- 15 **scripts de vidéos complètes** : intro brandée → développement pédagogique avec analogies → conclusion et appel à l'action signé Learn With Me (surtout bien-être & psychologie)
 
-Les sujets couvrent la vulgarisation générale : sciences, corps humain, espace, histoire, technologie, économie, psychologie… Chaque ligne suit le schéma `{"instruction": "...", "output": "..."}`.
+Chaque `output` porte la voix de la chaîne (ton edutainment + signature *« plus instruit, une minute à la fois »*), pour que le modèle apprenne le style *et* le branding. Chaque ligne suit le schéma `{"instruction": "...", "output": "..."}`.
 
-Pour adapter le dataset à un autre créateur ou d'autres sujets, il suffit d'éditer ce fichier JSONL (les scripts de shorts sont détectés par le mot « short » dans l'instruction, le reste est compté comme vidéos complètes).
+Pour ajuster le contenu (nouveaux sujets, autres angles), édite simplement ce JSONL : les scripts de shorts sont détectés par le mot « short » dans l'instruction, le reste est compté comme vidéos complètes.
 
 ## Pipeline
 
@@ -35,7 +44,7 @@ Pour adapter le dataset à un autre créateur ou d'autres sujets, il suffit d'é
 4. **Configuration LoRA** — `r=16`, `alpha=32`, ~42M paramètres entraînables (0,58 % du modèle)
 5. **Test avant entraînement** — baseline du modèle de base
 6. **Entraînement** — 5 epochs, batch effectif 8, LR 2e-4
-7. **Sauvegarde** — adaptateurs LoRA exportés dans `mistral_edu_lora/lora/` + archive `.zip`
+7. **Sauvegarde** — adaptateurs LoRA exportés dans `mistral_lwm_lora/lora/` + archive `.zip`
 8. **Comparaison avant/après** — validation qualitative
 
 ## Hyperparamètres
@@ -49,7 +58,7 @@ Pour adapter le dataset à un autre créateur ou d'autres sujets, il suffit d'é
 | Batch size effectif | 8 (2 × 4 gradient accumulation) |
 | Learning rate | 2e-4 |
 
-> La longueur de séquence est passée à 768 tokens pour ne pas tronquer les scripts de vidéos complètes, plus longs que les shorts.
+> La longueur de séquence est fixée à 768 tokens pour ne pas tronquer les scripts de vidéos complètes (les plus longs ~635 tokens).
 
 ## Prérequis
 
@@ -63,6 +72,6 @@ pip install unsloth trl datasets torch
 
 ## Utilisation
 
-Ouvre `fintetuning-tutorielle.ipynb` sur Kaggle ou Colab, place le fichier `vulgarisation_dataset.jsonl` dans le dossier d'entrée, puis exécute les cellules de haut en bas.
+Ouvre `fintetuning-tutorielle.ipynb` sur Kaggle ou Colab, place le fichier `learn_with_me_dataset.jsonl` dans le dossier d'entrée, puis exécute les cellules de haut en bas.
 
 Les adaptateurs LoRA entraînés sont compatibles avec la bibliothèque [PEFT](https://github.com/huggingface/peft) de Hugging Face.
